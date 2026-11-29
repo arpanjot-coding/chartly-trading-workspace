@@ -27,6 +27,7 @@ RUN cd frontend && npm ci
 COPY frontend/ ./frontend/
 COPY contracts/v1/ ./contracts/v1/
 COPY services/market_providers.json ./services/
+COPY services/dataset_quality.py services/paper_engine.py services/browser_paper.py ./services/
 ARG CHARTLY_PUBLIC_SITE_URL
 RUN cd frontend && npm run build
 

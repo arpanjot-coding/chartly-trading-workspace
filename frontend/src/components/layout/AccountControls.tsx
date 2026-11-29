@@ -13,12 +13,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useProfileMenuItems } from '@/hooks/useProfileMenuItems'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
+import { persistPreferences } from '@/lib/trader/dataPersistence'
+import { flushDrafts } from '@/lib/trading/openscriptDrafts'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { useThemeStore } from '@/stores/themeStore'
 import { showToast } from '@/utils/toast'
-import { flushDrafts } from '@/lib/trading/openscriptDrafts'
-import { persistPreferences } from '@/lib/trader/dataPersistence'
 
 /**
  * The account end of the app header: light/dark and the profile menu.
@@ -39,7 +40,11 @@ export function AccountControls({ variant = 'navbar' }: { variant?: 'navbar' | '
   const handleLogout = async () => {
     try {
       flushDrafts()
-      try { await persistPreferences() } catch { /* interrupted editor draft remains scoped in the durable cache */ }
+      try {
+        await persistPreferences()
+      } catch {
+        /* interrupted editor draft remains scoped in the durable cache */
+      }
       await authApi.logout()
       logout()
       navigate('/login')
@@ -133,7 +138,14 @@ export function AccountControls({ variant = 'navbar' }: { variant?: 'navbar' | '
             )
           })}
           <DropdownMenuSeparator />
-          {isLocalGuest ? (
+          {isBrowserRuntime() ? (
+            <DropdownMenuItem
+              onSelect={() => navigate('/settings/storage')}
+              className="cursor-pointer"
+            >
+              Back up this device’s workspace
+            </DropdownMenuItem>
+          ) : isLocalGuest ? (
             <DropdownMenuItem onSelect={() => navigate('/profile')} className="cursor-pointer">
               <UserPlus className="mr-2 h-4 w-4" />
               Set up account security (optional)

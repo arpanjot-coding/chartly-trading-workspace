@@ -51,7 +51,7 @@ export function readJournalView(params: URLSearchParams, allowMind = true): Jour
   }
   const currency = params.get('currency')
   return {
-    ...(params.get('book') && /^[A-Za-z0-9_-]{1,160}$/.test(params.get('book')!)
+    ...(params.get('book') && /^(?:[A-Za-z0-9_-]{1,160}|(?:manual|paper):[1-9]\d{0,15})$/.test(params.get('book')!)
       ? { book: params.get('book')! }
       : {}),
     ...(timezone ? { timezone } : {}),

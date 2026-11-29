@@ -70,7 +70,7 @@ jobs:
             test/test_chart_context.py test/test_chart_evidence.py \
             test/test_chart_evidence_api.py test/test_chart_evidence_review.py \
             test/test_chart_workflow_resources.py \
-            test/test_paper_engine.py test/test_paper_engine_review.py \
+            test/test_paper_engine.py test/test_paper_engine_review.py test/test_browser_paper.py \
             test/test_paper_sessions.py test/test_paper_sessions_review.py \
             test/test_paper_market.py test/test_paper_api.py \
             test/test_paper_broker_boundary.py test/test_paper_resources.py \
@@ -466,6 +466,27 @@ jobs:
           name: coverage-report-node${{ matrix.node-version }}
           path: frontend/coverage/
           retention-days: 7
+
+  browser-runtime:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '24'
+          check-latest: true
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_CHARTLY_RUNTIME: browser
+          CHARTLY_PUBLIC_SITE_URL: https://chartly-site.vercel.app
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config playwright.browser.config.ts
 
   # Frontend E2E tests (Chromium only for speed)
   # Pinned to 24.04: ubuntu-latest became 26.04, which Playwright supports only

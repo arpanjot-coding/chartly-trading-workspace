@@ -1,4 +1,5 @@
 import Dexie from 'dexie'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import { useAuthStore } from '@/stores/authStore'
 import {
   browserOrigin,
@@ -78,6 +79,13 @@ export function subscribePersistence(listener: () => void) {
   }
 }
 function report(next: PersistenceStatus) {
+  if (isBrowserRuntime())
+    next = {
+      ...next,
+      message: next.message
+        .replaceAll('local engine', 'browser database')
+        .replaceAll('Sign in', 'Reopen the workspace'),
+    }
   status = next
   for (const listener of listeners) listener()
 }

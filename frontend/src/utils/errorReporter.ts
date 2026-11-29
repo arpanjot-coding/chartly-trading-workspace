@@ -16,6 +16,7 @@
  * the rest of this page lifetime to avoid noise.
  */
 
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import { tryAutoReloadOnChunkError } from '@/utils/chunkReload'
 
 interface ClientErrorPayload {
@@ -110,6 +111,7 @@ async function fetchCSRFTokenSafe(): Promise<string | null> {
 }
 
 async function send(payload: ClientErrorPayload): Promise<void> {
+  if (isBrowserRuntime()) return
   if (isDisabled || isReporting) return
   if (!withinRateLimit()) return
 
@@ -166,6 +168,7 @@ export function sanitizeErrorReportUrl(value: string): string {
 }
 
 export function reportClientError(payload: ClientErrorPayload): void {
+  if (isBrowserRuntime()) return
   try {
     const message = (payload.message || '').slice(0, 2000)
     if (shouldIgnore(message)) return

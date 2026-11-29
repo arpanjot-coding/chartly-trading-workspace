@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { openLocalWorkspace } from '@/api/localWorkspace'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import { clearRuntimePreferences } from '@/lib/trader/browserSnapshot'
 import { activationMarker, loadTraderBinding } from '@/lib/trader/dataPersistence'
 import { useAuthStore } from '@/stores/authStore'
@@ -26,6 +27,23 @@ export function AuthSync({ children }: AuthSyncProps) {
   useEffect(() => {
     const controller = new AbortController()
     const syncSession = async () => {
+      if (isBrowserRuntime()) {
+        try {
+          const proof = await openLocalWorkspace(controller.signal)
+          if (controller.signal.aborted) return
+          setApiKey(null)
+          clearCapabilities()
+          setLocalAccount(proof.principal!.username, proof.principal!.uid, true)
+          await loadTraderBinding()
+          if (!controller.signal.aborted) await useThemeStore.persist.rehydrate()
+        } catch {
+          // Persistence surfaces show the storage failure and retain existing data.
+          // Never fall back to a hosted account or a different device namespace.
+        } finally {
+          if (!controller.signal.aborted) setIsChecking(false)
+        }
+        return
+      }
       try {
         const response = await fetch('/auth/session-status', {
           credentials: 'include',

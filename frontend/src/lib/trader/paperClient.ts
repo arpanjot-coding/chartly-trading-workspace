@@ -1,4 +1,5 @@
 import { fetchCSRFToken } from '@/api/client'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import { LocalStorageError, type WorkspaceState } from './localStorageClient'
 
 export interface PaperInstrument {
@@ -103,6 +104,10 @@ export interface PaperResponse {
 }
 const BASE = '/api/local/v1/paper'
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (isBrowserRuntime()) {
+    const { browserPaperRequest } = await import('@/lib/browser/paper')
+    return browserPaperRequest<T>(path, init)
+  }
   const headers = new Headers(init.headers)
   if ((init.method ?? 'GET') !== 'GET') {
     const token = await fetchCSRFToken()

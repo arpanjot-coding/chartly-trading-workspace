@@ -4,6 +4,7 @@ import { SettingsBackLink } from '@/components/layout/SettingsNavigation'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import { libraryReturn } from '@/lib/historify/dataLibraryNavigation'
 import {
   captureBrowserSnapshot,
@@ -618,19 +619,19 @@ export default function StorageRecovery() {
                     throw new Error('Select a saved workspace before downloading its backup.')
                   downloadStorageFile(
                     await localStorageClient.backup(workspace.originId),
-                    `chartly-backup-${new Date().toISOString().slice(0, 10)}.zip`
+                    `chartly-backup-${new Date().toISOString().slice(0, 10)}.${isBrowserRuntime() ? 'json' : 'zip'}`
                   )
                 })
               }
             >
-              Download workspace backup ZIP
+              Download workspace backup {isBrowserRuntime() ? 'JSON' : 'ZIP'}
             </Button>
             <label className="block text-sm">
-              Preview backup ZIP
+              Preview backup {isBrowserRuntime() ? 'JSON' : 'ZIP'}
               <input
                 className="mt-2 block max-w-full text-sm"
                 type="file"
-                accept=".zip,application/zip"
+                accept={isBrowserRuntime() ? '.json,application/json' : '.zip,application/zip'}
                 disabled={busy}
                 onChange={(event) => {
                   const file = event.target.files?.[0]

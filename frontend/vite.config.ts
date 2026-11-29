@@ -34,6 +34,9 @@ export default defineConfig({
         __dirname,
         path.resolve(__dirname, '../contracts/v1'),
         path.resolve(__dirname, '../services/market_providers.json'),
+        path.resolve(__dirname, '../services/paper_engine.py'),
+        path.resolve(__dirname, '../services/dataset_quality.py'),
+        path.resolve(__dirname, '../services/browser_paper.py'),
       ],
     },
     proxy: {

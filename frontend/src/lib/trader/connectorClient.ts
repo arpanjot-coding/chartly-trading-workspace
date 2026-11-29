@@ -1,4 +1,5 @@
 import { fetchCSRFToken } from '@/api/client'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import { LocalStorageError, type WorkspaceState } from './localStorageClient'
 
 export interface ConnectorCapability {
@@ -120,6 +121,35 @@ export interface ConnectorResponse {
 }
 const BASE = '/api/local/v1/connectors'
 async function request<T>(path: string, init: RequestInit = {}, principalId?: string): Promise<T> {
+  if (isBrowserRuntime()) {
+    init.signal?.throwIfAborted()
+    if (path === '/providers')
+      return {
+        providers: [
+          {
+            id: 'mt5',
+            name: 'MetaTrader 5',
+            version: '1',
+            kind: 'terminal',
+            category: 'desktop',
+            connectionMode: 'account',
+            setupState: 'prerequisites',
+            available: false,
+            synthetic: false,
+            reason:
+              'Desktop terminals need a local connector. Public crypto feeds and CSV history work directly in this browser.',
+            environments: [],
+            capabilities: [],
+          },
+        ],
+      } as T
+    if (path.startsWith('/?')) return { connections: [] } as T
+    throw new LocalStorageError(
+      'browser.local_connector_required',
+      'Desktop and broker account connections need a local connector. No credentials were sent to a server.',
+      501
+    )
+  }
   const headers = new Headers(init.headers)
   if (principalId) headers.set('X-Chartly-Principal', principalId)
   if ((init.method ?? 'GET') !== 'GET') {

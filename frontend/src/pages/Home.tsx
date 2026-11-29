@@ -20,6 +20,7 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { publicGuides } from '@/config/publicPages'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import './home.css'
 
 const sections = [
@@ -95,12 +96,12 @@ const questions = [
   {
     question: 'How does the MetaTrader 5 connection work?',
     answer:
-      'Chartly uses an already signed-in MT5 terminal on the same Windows machine. Verify the account and link it to a live profile. Charts and account views depend on the connected terminal and its permissions.',
+      'The optional local Python engine uses a signed-in MT5 terminal on the same Windows machine. The browser-only workspace cannot access a desktop terminal directly. Charts and account views depend on the connector and its permissions.',
   },
   {
     question: 'Does Chartly include a market data subscription?',
     answer:
-      'Chartly is self-hosted. You can bring your own history or connect a supported provider. Coverage, access, and any market data costs depend on that provider.',
+      'No subscription is included. The browser workspace opens without sign-up and keeps journals and imported history on your device. Public quotes come from the selected provider; coverage, regional availability and any paid data costs depend on that provider.',
   },
 ]
 
@@ -208,8 +209,9 @@ export default function Home() {
                 Chart the market. <span>Practise before you trade.</span>
               </h1>
               <p className="product-home-lead">
-                Follow a live account or practise with saved market data. Use the same chart tools
-                and keep every trade in the right journal book.
+                {isBrowserRuntime()
+                  ? 'Open real charts, practise with your own market history, and keep every trade in its journal. No installation or sign-up. Your workspace stays on your device.'
+                  : 'Follow a live account or practise with saved market data. Use the same chart tools and keep every trade in the right journal book.'}
               </p>
               <div className="product-home-actions">
                 <OpenWorkspace />
@@ -457,8 +459,9 @@ export default function Home() {
               <SectionLabel>Workflows</SectionLabel>
               <h2 id="automation-title">Automate the steps you repeat.</h2>
               <p>
-                Build a workflow around an alert, schedule, or webhook. Review approvals and see
-                what ran from Automation.
+                The optional local engine runs workflows around alerts, schedules and webhooks.
+                Review approvals and execution history in that installation. Background automation
+                is not available in the browser-only workspace yet.
               </p>
               <Link to="/flow" className="product-home-text-link">
                 Open automation <ArrowRight aria-hidden="true" />

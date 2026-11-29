@@ -1,4 +1,5 @@
 import { fetchCSRFToken } from '@/api/client'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 
 export interface DatasetCalendar {
   id: string
@@ -143,6 +144,20 @@ async function response(
 ): Promise<Response> {
   const headers = new Headers(init.headers)
   if (principalId) headers.set('X-Chartly-Principal', principalId)
+  if (isBrowserRuntime()) {
+    const { browserDatasetResponse } = await import('@/lib/browser/datasets')
+    const result = await browserDatasetResponse(path, { ...init, headers })
+    if (!result.ok) {
+      const body = await result.json().catch(() => ({}))
+      throw new DatasetError(
+        body.error?.code ?? 'datasets.request_failed',
+        body.error?.message ?? 'Browser history could not be saved. Your input is retained.',
+        result.status,
+        body.error?.issues ?? []
+      )
+    }
+    return result
+  }
   if ((init.method ?? 'GET') !== 'GET') {
     const token = await fetchCSRFToken()
     if (!token) throw new DatasetError('csrf.unavailable', 'Sign in locally again before saving.')

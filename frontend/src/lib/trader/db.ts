@@ -324,6 +324,7 @@ export interface ProfileDestination {
 }
 
 class ChartlyTraderDatabase extends Dexie {
+  browserRecords!: Table<{ key: string; value: unknown }, string>
   portfolios!: Table<TraderPortfolio, number>
   practiceSessions!: Table<PracticeSession, number>
   journalTrades!: Table<JournalTrade, number>
@@ -390,6 +391,7 @@ class ChartlyTraderDatabase extends Dexie {
             if (!trade.origin) trade.origin = trade.sessionId ? 'replay' : 'manual'
           })
       })
+    this.version(3).stores({ browserRecords: '&key' })
   }
 }
 

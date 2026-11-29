@@ -385,7 +385,7 @@ export default function TraderReplay() {
                   <p className="text-sm">
                     Pinned history: {dataset.name || dataset.metadata.symbol} ·{' '}
                     {dataset.metadata.provider} · {dataset.metadata.interval}. This creates a Draft;
-                    simulation execution is a later workflow.
+                    prepare its paper account from the run’s chart before trading.
                   </p>
                 )}
                 {error && (

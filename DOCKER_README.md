@@ -1,72 +1,47 @@
-# Chartly - Algorithmic Trading Platform
+# Chartly with Docker
 
-Chartly is a production-ready algorithmic trading platform providing a unified API layer across 36 broker plugins: 35 securities integrations and Delta Exchange for crypto derivatives. Seamlessly integrate with TradingView, Amibroker, Excel, Python, and AI agents.
+For the account-free browser edition, open [Chartly](https://chartly-site.vercel.app/) and choose **Open workspace**. Its charts, journal, imported history, and historical paper trading run on your device without installing Docker.
 
-## Quick Start
+Docker runs the optional local-engine edition of the same project. Use it when you need the existing Python server services, persistent server-side databases, and compatible integrations. See the [installation guide](install/README.md) for source installation and the distinction between editions.
 
-### Windows
+## Build and start
+
+Install Docker with Compose, then run:
+
+```sh
+git clone https://github.com/arpanjot-coding/chartly-trading-workspace.git
+cd chartly-trading-workspace
+test -f .env || cp .sample.env .env
+docker compose up --build -d
+docker compose logs --tail=100 chartly
+```
+
+In PowerShell, replace the configuration-copy line with:
+
 ```powershell
-curl.exe -O 
-docker-run.bat
+if (!(Test-Path .env)) { Copy-Item .sample.env .env }
 ```
 
-### macOS / Linux
-```bash
-curl -O 
-chmod +x docker-run.sh
-./docker-run.sh
+Open [the local workspace](http://127.0.0.1:5000/workspace). Keep an existing `.env` when upgrading; it contains per-install security settings. The local engine's configured access checks remain in effect.
+
+## Storage and updates
+
+The [compose file](docker-compose.yaml) defines named volumes for databases, logs, strategies, keys, and temporary application files. Its `.env` mount is separate from those volumes. Preserve the volumes, configuration, and generated keys, and export a backup before upgrading.
+
+```sh
+docker compose logs --tail=100 chartly
+docker compose stop
+docker compose up --build -d
 ```
 
-## What's Included
+Full browser JSON backups and full local-engine ZIP backups are different formats. Use the backup and restore flow for the edition that created the archive; see [storage notes](frontend/README.md#storage-privacy-and-backup-formats).
 
-- **Web UI**: http://127.0.0.1:5000
-- **WebSocket**: ws://127.0.0.1:8765
-- **REST API**: Full Swagger documentation at `/api/docs`
-- **Automatic Setup**: Secure key generation, broker configuration
-- **Auto Migrations**: Database updates on container start
+## Integration requirements
 
-## Supported Brokers
+Server-side Flow and the optional AI Agent need the corresponding configuration and permissions. API availability and trading access depend on each provider. Automatic trade copying is not implemented.
 
-Zerodha, Fyers, Angel One, Dhan, Delta Exchange, Upstox, Shoonya, Flattrade, Kotak, IIFL, Iiflcapital, 5paisa, AliceBlue, Firstock, Groww, IndMoney, Motilal Oswal, MStock, Nubra, Paytm Money, Pocketful, RMoney, Samco, Tradejini, Zebu, and more.
+The Linux Docker image does not provide access to a Windows MetaTrader 5 terminal. For native MT5, use the local Windows installation on the same computer as the running, signed-in terminal and its connector. See [local connectors](docs/api/local-connectors.md).
 
-## Management Commands
+For public server hosting, use HTTPS, authenticated access, and persistent storage. The optional Python backend is designed for one owner per installation. Do not expose a development server or assume browser personal mode grants remote access.
 
-```bash
-# Windows
-docker-run.bat start      # Start Chartly
-docker-run.bat stop       # Stop Chartly
-docker-run.bat restart    # Update & restart
-docker-run.bat logs       # View logs
-docker-run.bat status     # Check status
-
-# macOS / Linux
-./docker-run.sh start
-./docker-run.sh stop
-./docker-run.sh restart
-./docker-run.sh logs
-./docker-run.sh status
-```
-
-## Data Persistence
-
-All data is stored locally in the script directory:
-- `db/` - SQLite databases
-- `strategies/` - Python strategy scripts
-- `log/` - Application and strategy logs
-- `.env` - Configuration file
-
-## Documentation
-
-- **Full Docs**: 
-- **Installation Guide**: 
-- **GitHub**: 
-
-## Community
-
-- **Discord**: https://discord.com/invite/UPh7QPsNhP
-- **YouTube**: 
-- **Website**: 
-
-## License
-
-AGPL V3.0 License
+[Docker build details](docs/docker/DOCKER_BUILD_GUIDE.md) · [User guide](docs/userguide/README.md) · [Security policy](SECURITY.md) · [License](License.md) · [Source notices](NOTICE.md)

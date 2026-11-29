@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm --prefix frontend ci",
+  "buildCommand": "VITE_CHARTLY_RUNTIME=browser CHARTLY_PUBLIC_SITE_URL=https://chartly-site.vercel.app npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "redirects": [
+    { "source": "/demo", "destination": "/workspace", "permanent": true },
+    { "source": "/demo/:path*", "destination": "/workspace", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/workspace/:path*", "destination": "/app.html" },
+    { "source": "/trading", "destination": "/app.html" },
+    { "source": "/historify/:path*", "destination": "/app.html" },
+    { "source": "/settings/:path*", "destination": "/app.html" },
+    { "source": "/flow/:path*", "destination": "/app.html" },
+    { "source": "/agent/:path*", "destination": "/app.html" },
+    { "source": "/admin/:path*", "destination": "/app.html" },
+    { "source": "/profile", "destination": "/app.html" },
+    { "source": "/apikey", "destination": "/app.html" },
+    { "source": "/strategy-builder/:path*", "destination": "/app.html" },
+    { "source": "/login", "destination": "/app.html" },
+    { "source": "/download", "destination": "/app.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://api.exchange.coinbase.com https://api.kraken.com https://api.binance.com https://api.bybit.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/app.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    }
+  ]
+}

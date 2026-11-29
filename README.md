@@ -5,17 +5,29 @@
 </p>
 
 <h1 align="center">Chartly</h1>
-<p align="center"><strong>Open-source charting, paper trading, and trade journaling.</strong></p>
+<p align="center"><strong>Private, open-source charting, paper trading, and trade journaling.</strong></p>
+<p align="center">
+  English · <a href="docs/readme/README.es.md">Español</a> ·
+  <a href="docs/readme/README.fr.md">Français</a> ·
+  <a href="docs/readme/README.de.md">Deutsch</a> ·
+  <a href="docs/readme/README.pt-BR.md">Português</a> ·
+  <a href="docs/readme/README.hi.md">हिन्दी</a> ·
+  <a href="docs/readme/README.zh-CN.md">简体中文</a> ·
+  <a href="docs/readme/README.ja.md">日本語</a>
+</p>
 <p align="center">
   <a href="https://chartly-site.vercel.app/">Website</a> ·
-  <a href="https://chartly-site.vercel.app/demo">Try paper replay</a> ·
-  <a href="#quick-start">Install locally</a> ·
+  <a href="https://chartly-site.vercel.app/workspace">Open workspace</a> ·
+  <a href="#run-the-local-engine">Local engine</a> ·
+  <a href="#run-your-first-replay">Start a replay</a> ·
   <a href="docs/userguide/README.md">User guide</a>
 </p>
 
-Chartly is a self-hosted trading workspace for **technical analysis, manual strategy backtesting, and trade review**. Open saved candles or connect a supported market data source, practise a setup one candle at a time, and review the resulting trades in their own journal book.
+Chartly is a private trading workspace for **technical analysis, manual strategy backtesting, paper trading, and trade review**. Open the website, chart public market data or your own saved candles, practise a setup one candle at a time, and review trades in their own journal book.
 
-The browser demo uses sample BTCUSD candles and simulated orders. Install Chartly for your own historical data, journals, workflows, and MetaTrader 5 connections.
+The web workspace opens without installation or sign-up. Its journals, imported history, replay accounts and chart layouts stay in the browser on your device. The existing Python validation and paper matching engines run locally in a browser worker; there is no shared hosted trading database.
+
+The same repository also contains the optional local Python engine for desktop terminals and server-dependent tools. **MT5 connections, background Flow execution and the server-backed AI Agent require that engine; they do not work directly from an ordinary browser page.** Automatic trade copying is not implemented. [Runtime and feature boundaries](docs/design/browser-runtime.md)
 
 ## A look inside
 
@@ -34,10 +46,26 @@ The browser demo uses sample BTCUSD candles and simulated orders. Install Chartl
 - **Backtest with candle replay.** Practise entries and exits using saved history. Set a starting balance and model spread, slippage, and fees. Finish the run to review simulated fills, open exposure, and P&L. [Manual backtesting guide](https://chartly-site.vercel.app/guides/backtesting-software)
 - **Keep a trading journal.** Maintain an account-specific book or a standalone manual book, import trades by CSV, attach chart evidence, and compare selected portfolios in Combined Analysis. [Journal guide](docs/userguide/33-trading-journal/README.md)
 - **Bring your market data.** Import and review candle CSVs in the Data Library. Open the saved dataset in a chart or use it to create a replay project. [Data Library guide](docs/userguide/34-data-library/README.md)
-- **Connect MetaTrader 5.** View broker symbols, account balances, open positions, and working orders from a signed-in Windows terminal. [MT5 chart guide](https://chartly-site.vercel.app/guides/mt5-charts)
-- **Automate a workflow.** Use supported alerts, schedules, and webhooks in Flow. Configure a model provider if you want to use the optional AI Agent with the tool permissions you grant. [Workflow guide](docs/userguide/21-flow-visual-builder/README.md)
+- **Connect MetaTrader 5 with the optional local engine.** View broker symbols, account balances, open positions, and working orders from a signed-in Windows terminal on the same machine. [MT5 chart guide](https://chartly-site.vercel.app/guides/mt5-charts)
+- **Use local-engine workflows and AI.** The Python installation provides Flow alerts, schedules and webhooks. Its optional AI Agent needs a configured model provider and the tool permissions you grant. These server-dependent tools are separate from the no-install browser workspace. [Workflow guide](docs/userguide/21-flow-visual-builder/README.md)
+
+### Your workspace, your data
+
+The browser workspace requires no Chartly account. You control the device data and can export a full JSON backup from **Settings → Storage & recovery**. Browser profiles and website origins have separate storage. Export backups before clearing site data, changing browsers or moving computers. The optional Python installation stores its own databases and uses a separate full-workspace backup format.
+
+Online features still make the requests you choose: a data provider receives market-data requests; a connected broker receives account and order requests; an enabled AI provider receives the prompts and tool results sent to it. Data subscriptions, broker permissions, and model-provider charges are separate from Chartly.
+
+**Trade copying status:** account destinations, position-sizing preferences, and risk settings are present. Automatic trade copying between accounts is not implemented. Saving a destination does not start a copier or place orders.
 
 ## Quick start
+
+1. Open [Chartly Workspace](https://chartly-site.vercel.app/workspace) in a current desktop browser.
+2. Choose **Chart** for public market candles, or **Journal** to record your own trades.
+3. For replay, import candle history in **Settings → Connections & Data → History & data**, then create a replay project and its paper account.
+
+No installer or registration is required for these browser workflows. Python runtime assets download on first use of history validation or paper trading. Keep a local workspace backup; clearing site data can remove browser records.
+
+### Run the local engine
 
 Install Python 3.12 or later, [uv](https://docs.astral.sh/uv/getting-started/installation/), and a current [Node.js LTS release](https://nodejs.org/en/download) that satisfies the [frontend version requirements](frontend/package.json).
 
@@ -70,7 +98,7 @@ uv run --no-sync app.py
 
 </details>
 
-Open [local setup](http://127.0.0.1:5000/setup) to create your account, then [sign in](http://127.0.0.1:5000/login) to use Workspace. Chartly generates per-install security keys on first run. A broker account is optional for local journals and CSV-based replay. [Installation guide](docs/userguide/04-installation/README.md) · [Docker build guide](docs/docker/DOCKER_BUILD_GUIDE.md)
+Open [your workspace](http://127.0.0.1:5000/workspace) in the browser on the same computer. Personal mode does not require sign-up. Account-based or remotely hosted installations retain their sign-in requirements. Chartly generates per-install security keys on first run. A broker account is optional for journals and CSV-based replay. [Installation guide](install/README.md) · [Docker build guide](docs/docker/DOCKER_BUILD_GUIDE.md)
 
 ### Run your first replay
 

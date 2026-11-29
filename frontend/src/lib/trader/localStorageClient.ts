@@ -1,4 +1,5 @@
 import { fetchCSRFToken } from '@/api/client'
+import { browserPrincipalId, isBrowserRuntime } from '@/lib/browser/runtime'
 import { useAuthStore } from '@/stores/authStore'
 import type { BrowserSnapshot, TraderTables } from './browserSnapshot'
 
@@ -105,6 +106,22 @@ async function request<T>(
   init: RequestInit = {},
   isCurrent?: () => boolean
 ): Promise<T> {
+  if (isBrowserRuntime()) {
+    if (isCurrent && !isCurrent())
+      throw new LocalStorageError('auth.changed', 'Workspace changed during save.', 409)
+    const captured = new Headers(init.headers).get('X-Chartly-Principal')
+    if (captured && captured !== browserPrincipalId())
+      throw new LocalStorageError(
+        'auth.changed',
+        'This save belongs to another device workspace.',
+        409
+      )
+    const { browserWorkspaceRequest } = await import('@/lib/browser/workspace')
+    const result = await browserWorkspaceRequest<T>(path, init)
+    if (isCurrent && !isCurrent())
+      throw new LocalStorageError('auth.changed', 'Workspace changed during save.', 409)
+    return result
+  }
   const principal = useAuthStore.getState().localPrincipalId
   const ensureCurrent = () => {
     if ((isCurrent && !isCurrent()) || useAuthStore.getState().localPrincipalId !== principal)
@@ -230,6 +247,10 @@ export const localStorageClient = {
       options.isCurrent
     ),
   async backup(originId: string): Promise<Blob> {
+    if (isBrowserRuntime()) {
+      const { createBrowserBackup } = await import('@/lib/browser/recovery')
+      return createBrowserBackup()
+    }
     const csrf = await fetchCSRFToken()
     const response = await fetch(`${BASE}/backups?originId=${encodeURIComponent(originId)}`, {
       method: 'POST',

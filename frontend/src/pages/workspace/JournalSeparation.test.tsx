@@ -92,6 +92,9 @@ function mount(path: string) {
 }
 
 beforeEach(() => {
+  // Relative-period assertions use October fixture trades and must not age out as the real date changes.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-02T12:00:00Z'))
   vi.mocked(useTraderData).mockReturnValue({
     loading: false,
     portfolios,
@@ -143,7 +146,8 @@ describe('focused original journal navigation', () => {
       exportRows.mockRestore()
       download.mockRestore()
     }
-    await user.type(screen.getByRole('textbox', { name: 'Search trades' }), 'PAIR102')
+    await user.click(screen.getByRole('textbox', { name: 'Search trades' }))
+    await user.paste('PAIR102')
     expect(within(table).getByText('PAIR102')).toBeInTheDocument()
     expect(within(table).getAllByRole('row')).toHaveLength(2)
     expect(pages).not.toBeInTheDocument()

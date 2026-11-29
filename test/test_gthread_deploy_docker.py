@@ -19,9 +19,12 @@ import stat
 import subprocess
 import sys
 import time
+from io import StringIO
 from pathlib import Path
 
 import pytest
+from dotenv import dotenv_values
+from dotenv.parser import parse_stream
 
 ROOT = Path(__file__).resolve().parents[1]
 START = ROOT / "start.sh"
@@ -50,6 +53,48 @@ GUIDE = ROOT / "docs" / "gthread" / "README.md"
 
 def _start_text() -> str:
     return START.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="evaluates the container's bash template")
+def test_cloud_configuration_keeps_current_schema_and_durable_storage_settings():
+    template = _start_text().split('cat > "$ENV_FILE" << EOF\n', 1)[1].split("\nEOF", 1)[0]
+    environment = {
+        "PATH": os.environ["PATH"],
+        "HOST_SERVER": "https://chartly.example",
+        "HOST_DOMAIN": "chartly.example",
+        "APP_PORT": "5000",
+        "APP_KEY": "a" * 64,
+        "API_KEY_PEPPER": "b" * 64,
+        "FERNET_SALT": "c" * 64,
+        "LOCAL_DATA_DATABASE_URL": "sqlite:////data/workspaces.db",
+        "HISTORIFY_DATABASE_URL": "/data/historify.duckdb",
+    }
+    generated = subprocess.run(
+        ["bash", "-c", "cat << EOF\n" + template + "\nEOF\n"],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=True,
+    )
+    assert not [binding for binding in parse_stream(StringIO(generated.stdout)) if binding.error]
+    values = dotenv_values(stream=StringIO(generated.stdout), interpolate=False)
+    sample = dotenv_values(ROOT / ".sample.env", interpolate=False)
+    assert values["ENV_CONFIG_VERSION"] == sample["ENV_CONFIG_VERSION"]
+    for name in (
+        "APP_KEY",
+        "API_KEY_PEPPER",
+        "FERNET_SALT",
+        "LOCAL_DATA_DATABASE_URL",
+        "HISTORIFY_DATABASE_URL",
+    ):
+        assert values[name] == environment[name]
+    assert values["HEALTH_DATABASE_URL"] == "sqlite:///db/health.db"
+    assert values["CSP_DEFAULT_SRC"] == "'self'"
+    assert values["CSP_OBJECT_SRC"] == "'none'"
+    assert values["CSP_CONNECT_SRC"] == (
+        "'self' wss://chartly.example wss: ws: https://cdn.socket.io"
+    )
 
 
 def test_the_default_start_is_todays_eventlet_command():

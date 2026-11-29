@@ -1,408 +1,91 @@
-# Chartly Installation Guide
+# Use Chartly in your browser or run the local engine
 
-## Prerequisites
+For charts, journaling, imported history, and historical paper trading, open [Chartly](https://chartly-site.vercel.app/) and choose **Open workspace**. The browser edition needs no installation or sign-up. It keeps your data in IndexedDB on your device, and runs the existing Python dataset and paper engines in a Web Worker through Pyodide.
 
-### System Requirements
-- **Supported Linux Distributions:**
-  - **Debian-based:** Ubuntu (22.04+ LTS), Debian, Raspbian, Pop!_OS, Linux Mint, Zorin OS
-  - **RHEL-based:** CentOS, RHEL, Fedora, Rocky Linux, AlmaLinux, Amazon Linux, Oracle Linux
-  - **Arch-based:** Arch Linux, Manjaro, EndeavourOS, CachyOS
-- Minimum 2GB RAM (script will configure swap if needed)
-- Clean installation recommended
+The landing page and workspace are the same project. Keep browser JSON backups before clearing site data or moving to another browser. The first Python calculation downloads its runtime; public market-data requests need internet access.
 
-### Domain and DNS Setup (Required)
-1. **Cloudflare Account Setup**
-   - Create a Cloudflare account if you don't have one
-   - Add your domain to Cloudflare
-   - Update your domain's nameservers to Cloudflare's nameservers
+The optional local installation below adds the existing server-side integrations, including native MT5, Flow execution, and the configured AI Agent. These features do not execute directly in the hosted browser edition. Automatic trade copying is not implemented. A broker account is optional for manual journals and CSV-based replay in either edition.
 
-2. **DNS Configuration**
-   - Add an A record pointing to your server's IP address
-     ```
-     Type: A
-     Name: yourdomain.com
-     Content: YOUR_SERVER_IP
-     Proxy status: Proxied
-     ```
-   - Add a CNAME record for www subdomain
-     ```
-     Type: CNAME
-     Name: www
-     Content: yourdomain.com
-     Proxy status: Proxied
-     ```
+For screenshots and capabilities, see the [project README](../README.md). For a local server deployment, also read the [Docker documentation](../docs/docker/README.md) and [security policy](../SECURITY.md).
 
-3. **SSL/TLS Configuration in Cloudflare**
-   - Go to SSL/TLS section
-   - Set encryption mode to "Full (strict)"
+## Requirements for the optional local engine
 
-### Broker Setup (Required)
-- Choose your broker from the supported list:
-  ```
-  fivepaisa, fivepaisaxts, aliceblue, angel, arrow, compositedge, definedge, deltaexchange, dhan, dhan_sandbox,
-  firstock, flattrade, fyers, groww, hdfcsky, ibulls, iifl, iiflcapital, indmoney, jainamxts, kotak, motilal,
-  mstock, nubra, paytm, pocketful, rmoney, rupeezy, samco, shoonya, tradejini, tradesmart, upstox, wisdom, zebu, zerodha
-  ```
-- Obtain your broker's API credentials:
-  - API Key
-  - API Secret
-- XTS brokers also need market data credentials:
-  - `fivepaisaxts`, `compositedge`, `ibulls`, `iifl`, `jainamxts`, `rmoney`, `wisdom`
+- Python 3.12 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/).
+- Git and a Node.js release satisfying `engines.node` in [frontend/package.json](../frontend/package.json).
+- Disk space for dependencies and your saved datasets, journals, and backups.
 
-## Installation Steps
+A domain, Cloudflare account, and broker API subscription are not required to run the app locally. Supported feeds and trading accounts have their own permissions, availability, and possible charges.
 
-### 1. Download Installation Script
-```bash
-# Connect to your Linux server via SSH
-ssh user@your_server_ip
+## Local engine on macOS or Linux
 
-# Create a directory for installation
-mkdir -p ~/chartly-install
-cd ~/chartly-install
-
-# Download the installation script
-wget 
-
-# Or using curl
-curl -O 
-
-# Make the script executable
-chmod +x install.sh
+```sh
+git clone https://github.com/arpanjot-coding/chartly-trading-workspace.git
+cd chartly-trading-workspace
+test -f .env || cp .sample.env .env
+uv sync --locked
+cd frontend
+npm ci
+npm run build
+cd ..
+uv run --no-sync app.py
 ```
 
-### 2. Run Installation Script
-```bash
-# Execute the installation script
-sudo ./install.sh
+## Local engine in Windows PowerShell
+
+```powershell
+git clone https://github.com/arpanjot-coding/chartly-trading-workspace.git
+Set-Location chartly-trading-workspace
+if (!(Test-Path .env)) { Copy-Item .sample.env .env }
+uv sync --locked
+Push-Location frontend
+npm ci
+npm run build
+Pop-Location
+uv run --no-sync app.py
 ```
 
-The script will interactively prompt you for:
-- Your domain name (supports both root domains and subdomains)
-- Broker selection
-- Broker API credentials
+Leave `VITE_CHARTLY_RUNTIME` unset when building this local-server edition. Open [your local Workspace](http://127.0.0.1:5000/workspace) on the same computer. Access depends on its configured personal or account mode; local setup and sign-in screens are separate from the account-free browser edition. Keep local personal mode bound to loopback and preserve its existing access checks.
 
-The installation process will:
-- **Detect your Linux distribution** and use appropriate package managers
-- Install required packages (Python, Nginx, Git, Certbot, UV)
-- Configure system swap memory if needed (for systems with <2GB RAM)
-- Set timezone to IST (optional)
-- Configure firewall (UFW for Debian/Arch, firewalld for RHEL)
-- **Auto-configure SELinux** on RHEL-based systems
-- Obtain and install Let's Encrypt SSL certificate
-- Configure Nginx with SSL and WebSocket support
-- Set up the Chartly application with unique deployment name
-- Create systemd service with unique name based on domain and broker
-- Generate detailed installation logs in the logs directory
+Copying `.sample.env` is a first-install step. Keep an existing `.env` when updating: its generated security keys protect saved credentials. Do not publish the file or replace it with another installation's configuration.
 
-#### Multi-Domain Deployment
-The installation script supports deploying multiple instances on the same server:
-- Each deployment gets a unique service name (e.g., chartly-yourdomain-broker)
-- Separate configuration files and directories for each deployment
-- Individual log files for each installation in the logs directory
-- Independent SSL certificates for each domain
-- Isolated Python virtual environments
+## Docker
 
-Example of running multiple deployments:
-```bash
-# First deployment
-sudo ./install.sh
-# Enter domain: trading1.yourdomain.com
-# Enter broker: fyers
+Use Docker with Compose from the repository root:
 
-# Second deployment
-sudo ./install.sh
-# Enter domain: trading2.yourdomain.com
-# Enter broker: zerodha
+```sh
+git clone https://github.com/arpanjot-coding/chartly-trading-workspace.git
+cd chartly-trading-workspace
+test -f .env || cp .sample.env .env
+docker compose up --build -d
+docker compose logs --tail=100 chartly
 ```
 
-Each deployment will:
-- Have its own systemd service
-- Use separate configuration files
-- Store logs in unique timestamped files
-- Run independently of other deployments
+On Windows, use the PowerShell configuration-copy command above instead of the `test` and `cp` line. The existing [compose file](../docker-compose.yaml) mounts persistent volumes for databases, strategies, keys, logs, and temporary application files. Preserve those volumes and `.env` when updating. `docker compose stop` stops the service without removing its data.
 
-### 3. Verify Installation
+Docker's Linux container does not expose a Windows MT5 terminal to the app. Use the supported local Windows connector arrangement for that integration.
 
-After installation completes, verify each deployment:
+## Connect data or start a replay
 
-1. **Check Service Status**
-   ```bash
-   # Example for Fyers deployment
-   sudo systemctl status chartly-fyers-yourdomain-fyers
-   
-   # Example for Zerodha deployment
-   sudo systemctl status chartly-zerodha-yourdomain-zerodha
-   ```
+1. Open **Data Library** and import a candle CSV. Review its time zone, interval, symbol, and coverage.
+2. In **Workspace → New profile**, choose **Replay project** and select the saved history.
+3. Open its chart, review the paper session's starting balance and cost assumptions, then step through candles and place simulated orders.
+4. Review the run report and journal. Keep a backup before moving or upgrading an installation.
 
-2. **Verify Nginx Configuration**
-   ```bash
-   # Test overall Nginx configuration
-   sudo nginx -t
+For MT5, install the optional dependencies with `uv pip install -r requirements-mt5.txt`, open a signed-in terminal on the same Windows PC, then verify it under **Settings → Connections & Data**. Link each terminal account to its intended live profile. See [local connectors](../docs/api/local-connectors.md) for exact requirements.
 
-   # Check specific site configurations
-   # For Debian/Ubuntu (sites-enabled):
-   ls -l /etc/nginx/sites-enabled/
-   cat /etc/nginx/sites-enabled/fyers.yourdomain.com
+## Privacy and operation
 
-   # For RHEL/CentOS/Arch (conf.d):
-   ls -l /etc/nginx/conf.d/
-   cat /etc/nginx/conf.d/fyers.yourdomain.com.conf
-   ```
+You control the machine and storage used by your installation. Browser-edition IndexedDB records, local-engine databases, and local dataset files are separate storage locations. Full browser backups are JSON and differ from full local-engine ZIP backups; dataset-version ZIP archives use the supported dataset format. See the [frontend storage notes](../frontend/README.md#storage-privacy-and-backup-formats) and [local-engine recovery guide](../docs/plans/chartly-professional-platform/p02/RECOVERY_GUIDE.md).
 
-3. **Access Web Interfaces**
-   Test each deployment in your web browser:
-   ```
-   https://fyers.yourdomain.com
-   https://zerodha.yourdomain.com
-   ```
+Public market-data requests go to the provider you select. In the local-engine edition, connecting a broker or enabling an AI provider sends relevant requests or context to that provider. The hosted website does not obtain access to your native MT5 terminal merely because the terminal is running.
 
-4. **Check Installation Logs**
-   ```bash
-   # View the installation log for your deployment
-   cat install/logs/install_YYYYMMDD_HHMMSS.log
-   ```
+Exposing a local-engine installation publicly requires HTTPS, authenticated access, durable storage, and the documented deployment configuration. That backend is designed for one owner per installation. The browser edition instead keeps each visitor's workspace on their own device.
 
-## Troubleshooting
+## Further documentation
 
-### Common Issues
-
-1. **SSL Certificate Issues**
-   ```bash
-   # Check Certbot logs
-   sudo journalctl -u certbot
-   
-   # Example: Manually run certificate installation for trading.yourdomain.com
-   sudo certbot --nginx -d trading.yourdomain.com
-   
-   # Example: Manually run certificate installation for multiple subdomains
-   sudo certbot --nginx -d fyers.yourdomain.com -d zerodha.yourdomain.com
-   ```
-
-2. **Application Not Starting**
-   Example scenario: Managing multiple broker deployments
-   ```bash
-   # Example 1: Fyers deployment on fyers.yourdomain.com
-   sudo journalctl -u chartly-fyers-yourdomain-fyers    # View logs
-   sudo systemctl restart chartly-fyers-yourdomain-fyers # Restart service
-   
-   # Example 2: Zerodha deployment on zerodha.yourdomain.com
-   sudo journalctl -u chartly-zerodha-yourdomain-zerodha # View logs
-   sudo systemctl restart chartly-zerodha-yourdomain-zerodha # Restart service
-   ```
-
-3. **Nginx Issues**
-   ```bash
-   # Check Nginx error logs for all deployments
-   sudo tail -f /var/log/nginx/error.log
-   
-   # Check access logs for specific domains
-   sudo tail -f /var/log/nginx/fyers.yourdomain.com.access.log
-   sudo tail -f /var/log/nginx/zerodha.yourdomain.com.access.log
-   ```
-
-4. **Installation Logs**
-   Example: Checking installation logs for multiple deployments
-   ```bash
-   # List all installation logs
-   ls -l install/logs/
-   
-   # View latest installation log
-   cat install/logs/$(ls -t install/logs/ | head -1)
-   
-   # Example: View specific deployment logs
-   cat install/logs/install_20240101_120000.log  # Fyers installation
-   cat install/logs/install_20240101_143000.log  # Zerodha installation
-   ```
-
-5. **Telegram /chart Says "Failed to generate charts"**
-   The chart images are drawn by a headless Chrome or Chromium running as the Chartly
-   service account. A snap browser cannot run as that account (it needs a home the account
-   can write), and Ubuntu packages Chromium only as a snap. Older installs set up that snap,
-   so /chart never drew. Running `update.sh` installs a browser that works; to check by hand:
-   ```bash
-   # The log line names the cause
-   sudo journalctl -u chartly-fyers-yourdomain-fyers | grep -i "browser seemed to close"
-
-   # On amd64, Google Chrome works (it adds Google's apt source, so it updates with the system)
-   wget -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-   sudo apt-get install -y /tmp/chrome.deb fonts-liberation
-   ```
-   No restart is needed. On arm64 Ubuntu no packaged Chromium can run as a service; use
-   Debian, Raspberry Pi OS or the Docker install for /chart.
-
-### Distribution-Specific Troubleshooting
-
-#### Arch Linux
-
-1. **Nginx not listening on port 443**
-   ```bash
-   # Check if conf.d is included in nginx.conf
-   grep "conf.d" /etc/nginx/nginx.conf
-
-   # If missing, add it manually
-   sudo sed -i '/http {/a\    include /etc/nginx/conf.d/*.conf;' /etc/nginx/nginx.conf
-   sudo systemctl restart nginx
-   ```
-
-2. **UV installation issues**
-   ```bash
-   # Install via pacman
-   sudo pacman -Sy python-uv
-
-   # Or use pip with system packages override
-   sudo python -m pip install --break-system-packages uv
-   ```
-
-#### RHEL/CentOS/Fedora
-
-1. **SELinux blocking Nginx**
-   ```bash
-   # Check SELinux status
-   getenforce
-
-   # View SELinux denials
-   sudo ausearch -m avc -ts recent
-
-   # The script auto-configures SELinux, but if issues persist:
-   sudo setsebool -P httpd_can_network_connect on
-   sudo semanage fcontext -a -t httpd_sys_rw_content_t "/var/python/chartly-flask(/.*)?"
-   sudo restorecon -Rv /var/python/chartly-flask
-   ```
-
-2. **Firewalld not configured**
-   ```bash
-   # Check firewall status
-   sudo firewall-cmd --list-all
-
-   # Manually add rules if needed
-   sudo firewall-cmd --permanent --add-service=http
-   sudo firewall-cmd --permanent --add-service=https
-   sudo firewall-cmd --reload
-   ```
-
-#### Cloudflare 521 Error
-
-1. **Set SSL/TLS mode to "Full (strict)"**
-   - Go to Cloudflare Dashboard → SSL/TLS → Overview
-   - Change encryption mode from "Flexible" to "Full (strict)"
-
-2. **Temporarily disable proxy for testing**
-   - Go to DNS tab
-   - Click orange cloud icon → turns grey (DNS only)
-   - Test your site directly
-   - Re-enable proxy after confirming server works
-
-### Managing Multiple Deployments
-
-1. **Service Management Examples**
-   ```bash
-   # List all Chartly services
-   systemctl list-units "chartly-*"
-   
-   # Example outputs:
-   # chartly-fyers-yourdomain-fyers.service    loaded active running
-   # chartly-zerodha-yourdomain-zerodha.service loaded active running
-   
-   # Restart specific deployment
-   sudo systemctl restart chartly-fyers-yourdomain-fyers
-   
-   # Check status of specific deployment
-   sudo systemctl status chartly-zerodha-yourdomain-zerodha
-   ```
-
-2. **Log Management Examples**
-   ```bash
-   # View real-time logs for Fyers deployment
-   sudo journalctl -f -u chartly-fyers-yourdomain-fyers
-   
-   # View last 100 lines of Zerodha deployment logs
-   sudo journalctl -n 100 -u chartly-zerodha-yourdomain-zerodha
-   
-   # View logs since last hour for specific deployment
-   sudo journalctl --since "1 hour ago" -u chartly-fyers-yourdomain-fyers
-   ```
-
-3. **Nginx Configuration Examples**
-   ```bash
-   # View Nginx configs for different deployments
-   sudo nano /etc/nginx/sites-available/fyers.yourdomain.com
-   sudo nano /etc/nginx/sites-available/zerodha.yourdomain.com
-   
-   # Test Nginx configuration
-   sudo nginx -t
-   
-   # Reload Nginx after config changes
-   sudo systemctl reload nginx
-   ```
-
-4. **Installation Directory Examples**
-   ```bash
-   # List deployment directories
-   ls -l /var/python/chartly-flask/
-   
-   # Example structure:
-   # /var/python/chartly-flask/fyers-yourdomain-fyers/
-   # /var/python/chartly-flask/zerodha-yourdomain-zerodha/
-   
-   # Check specific deployment files
-   ls -l /var/python/chartly-flask/fyers-yourdomain-fyers/
-   ```
-
-## Security Notes
-
-1. **Firewall**
-   - **Debian/Ubuntu/Arch:** Configures UFW to allow only HTTP, HTTPS, and SSH
-   - **RHEL/CentOS/Fedora:** Configures firewalld to allow only HTTP, HTTPS, and SSH
-   - Additional ports can be opened if needed:
-     ```bash
-     # For UFW (Debian/Ubuntu/Arch)
-     sudo ufw allow <port_number>
-
-     # For firewalld (RHEL/CentOS/Fedora)
-     sudo firewall-cmd --permanent --add-port=<port_number>/tcp
-     sudo firewall-cmd --reload
-     ```
-
-2. **SELinux (RHEL-based systems)**
-   - The installation script **automatically configures SELinux** for Chartly
-   - Sets correct contexts for application directories
-   - Enables httpd network connections
-   - Creates custom policies if needed
-   - No manual SELinux configuration required!
-
-3. **SSL/TLS**
-   - Certificates are automatically renewed by Certbot
-   - The installation configures modern SSL parameters
-   - Regular updates are recommended:
-     ```bash
-     # For Debian/Ubuntu
-     sudo apt update && sudo apt upgrade -y
-
-     # For RHEL/CentOS/Fedora
-     sudo dnf update -y
-     # or on older systems
-     sudo yum update -y
-
-     # For Arch Linux
-     sudo pacman -Syu
-     ```
-
-## Post-Installation
-
-1. Configure your broker settings in the web interface
-2. Set up monitoring and alerts if needed
-3. Regularly check logs for any issues
-4. Keep the system updated with security patches
-
-## Support
-
-For issues and support:
-- Check the GitHub repository
-- Review the logs using commands provided above
-- Contact support with relevant log information
-
-Remember to:
-- Regularly backup your configuration
-- Monitor system resources
-- Keep the system updated
-- Review security best practices
+- [Charting terminal](../docs/userguide/32-charting-terminal/README.md)
+- [Trading journal](../docs/userguide/33-trading-journal/README.md)
+- [Historical paper sessions](../docs/userguide/35-paper-sessions/README.md)
+- [Connections and data](../docs/userguide/36-connections-data/README.md)
+- [Contributing and verification](../CONTRIBUTING.md)
+- [License](../License.md) and [source notices](../NOTICE.md)

@@ -1,9 +1,12 @@
 import axios from 'axios'
+import { localEngineRequired } from '@/lib/browser/networkPolicy'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || ''
 
 // Helper to fetch CSRF token
 export async function fetchCSRFToken(): Promise<string> {
+  if (isBrowserRuntime()) throw localEngineRequired()
   const response = await fetch('/auth/csrf-token', {
     credentials: 'include',
   })
@@ -31,6 +34,7 @@ export const apiClient = axios.create({
 // Request interceptor
 apiClient.interceptors.request.use(
   (config) => {
+    if (isBrowserRuntime()) throw localEngineRequired()
     // API key can be added here if needed for specific endpoints
     return config
   },
@@ -66,6 +70,7 @@ const CSRF_EXEMPT_ENDPOINTS = ['/auth/login', '/auth/setup']
 // Add CSRF token to auth client requests (except for initial login/setup)
 authClient.interceptors.request.use(
   async (config) => {
+    if (isBrowserRuntime()) throw localEngineRequired()
     // Check if endpoint is exempt from CSRF (exact match or starts with path + query/fragment)
     const url = config.url || ''
     const isExempt = CSRF_EXEMPT_ENDPOINTS.some((exempt) => {
@@ -112,6 +117,7 @@ export const webClient = axios.create({
 // Add CSRF token to web client requests
 webClient.interceptors.request.use(
   async (config) => {
+    if (isBrowserRuntime()) throw localEngineRequired()
     const method = config.method?.toLowerCase()
     if (CSRF_METHODS.has(method ?? '')) {
       try {

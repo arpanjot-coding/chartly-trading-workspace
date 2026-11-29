@@ -34,7 +34,7 @@ else
         cat > "$ENV_FILE" << EOF
 # Chartly Environment Configuration File
 # Auto-generated from environment variables
-ENV_CONFIG_VERSION = '${ENV_CONFIG_VERSION:-1.0.4}'
+ENV_CONFIG_VERSION = '${ENV_CONFIG_VERSION:-1.0.7}'
 
 # Broker Configuration
 BROKER_API_KEY = '${BROKER_API_KEY}'
@@ -53,12 +53,16 @@ VALID_BROKERS = '${VALID_BROKERS:-fivepaisa,fivepaisaxts,aliceblue,angel,arrow,c
 # Security Configuration
 APP_KEY = '${APP_KEY}'
 API_KEY_PEPPER = '${API_KEY_PEPPER}'
+FERNET_SALT = '${FERNET_SALT:-CHARTLY_PLACEHOLDER_FERNET_SALT_REGENERATE_BEFORE_USE}'
 
 # Database Configuration
 DATABASE_URL = '${DATABASE_URL:-sqlite:///db/chartly.db}'
 LATENCY_DATABASE_URL = '${LATENCY_DATABASE_URL:-sqlite:///db/latency.db}'
 LOGS_DATABASE_URL = '${LOGS_DATABASE_URL:-sqlite:///db/logs.db}'
 SANDBOX_DATABASE_URL = '${SANDBOX_DATABASE_URL:-sqlite:///db/sandbox.db}'
+HEALTH_DATABASE_URL = '${HEALTH_DATABASE_URL:-sqlite:///db/health.db}'
+LOCAL_DATA_DATABASE_URL = '${LOCAL_DATA_DATABASE_URL:-sqlite:///db/workspaces.db}'
+HISTORIFY_DATABASE_URL = '${HISTORIFY_DATABASE_URL:-db/historify.duckdb}'
 
 # Ngrok - Disabled for cloud deployment
 NGROK_ALLOW = '${NGROK_ALLOW:-FALSE}'
@@ -118,18 +122,18 @@ CORS_MAX_AGE = '${CORS_MAX_AGE:-86400}'
 # CSP Configuration
 CSP_ENABLED = '${CSP_ENABLED:-TRUE}'
 CSP_REPORT_ONLY = '${CSP_REPORT_ONLY:-FALSE}'
-CSP_DEFAULT_SRC = '${CSP_DEFAULT_SRC:-"'"'"'self'"'"'"}'
-CSP_SCRIPT_SRC = '${CSP_SCRIPT_SRC:-"'"'"'self'"'"' '"'"'unsafe-inline'"'"' https://cdn.socket.io https://static.cloudflareinsights.com"}'
-CSP_STYLE_SRC = '${CSP_STYLE_SRC:-"'"'"'self'"'"' '"'"'unsafe-inline'"'"'"}'
-CSP_IMG_SRC = '${CSP_IMG_SRC:-"'"'"'self'"'"' data:"}'
-CSP_CONNECT_SRC = '${CSP_CONNECT_SRC:-"'"'"'self'"'"' wss://${HOST_DOMAIN} wss: ws: https://cdn.socket.io"}'
-CSP_FONT_SRC = '${CSP_FONT_SRC:-"'"'"'self'"'"'"}'
-CSP_OBJECT_SRC = '${CSP_OBJECT_SRC:-"'"'"'none'"'"'"}'
-CSP_MEDIA_SRC = '${CSP_MEDIA_SRC:-"'"'"'self'"'"' data: https://*.amazonaws.com https://*.cloudfront.net"}'
-CSP_FRAME_SRC = '${CSP_FRAME_SRC:-"'"'"'self'"'"'"}'
-CSP_FORM_ACTION = '${CSP_FORM_ACTION:-"'"'"'self'"'"'"}'
-CSP_FRAME_ANCESTORS = '${CSP_FRAME_ANCESTORS:-"'"'"'self'"'"'"}'
-CSP_BASE_URI = '${CSP_BASE_URI:-"'"'"'self'"'"'"}'
+CSP_DEFAULT_SRC = "${CSP_DEFAULT_SRC:-'self'}"
+CSP_SCRIPT_SRC = "${CSP_SCRIPT_SRC:-'self' 'unsafe-inline' https://cdn.socket.io https://static.cloudflareinsights.com}"
+CSP_STYLE_SRC = "${CSP_STYLE_SRC:-'self' 'unsafe-inline'}"
+CSP_IMG_SRC = "${CSP_IMG_SRC:-'self' data:}"
+CSP_CONNECT_SRC = "${CSP_CONNECT_SRC:-'self' wss://${HOST_DOMAIN} wss: ws: https://cdn.socket.io}"
+CSP_FONT_SRC = "${CSP_FONT_SRC:-'self'}"
+CSP_OBJECT_SRC = "${CSP_OBJECT_SRC:-'none'}"
+CSP_MEDIA_SRC = "${CSP_MEDIA_SRC:-'self' data: https://*.amazonaws.com https://*.cloudfront.net}"
+CSP_FRAME_SRC = "${CSP_FRAME_SRC:-'self'}"
+CSP_FORM_ACTION = "${CSP_FORM_ACTION:-'self'}"
+CSP_FRAME_ANCESTORS = "${CSP_FRAME_ANCESTORS:-'self'}"
+CSP_BASE_URI = "${CSP_BASE_URI:-'self'}"
 CSP_UPGRADE_INSECURE_REQUESTS = '${CSP_UPGRADE_INSECURE_REQUESTS:-TRUE}'
 CSP_REPORT_URI = '${CSP_REPORT_URI:-}'
 

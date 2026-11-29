@@ -1,5 +1,7 @@
 # Chartly Connector Architecture (adopted 2026-10-26)
 
+The implemented public web target is documented in [Browser web runtime](docs/design/browser-runtime.md). It runs the existing chart, journal, history validation and paper matching on the visitor’s device without registration. The connector research below describes the broader local-engine architecture and planned integrations; deployment does not make every proposed adapter a browser capability.
+
 > Source: user-supplied research (`Research.txt`), saved verbatim below as the
 > reference for how Chartly connects to brokers/platforms for data and execution.
 >

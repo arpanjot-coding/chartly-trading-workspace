@@ -89,14 +89,16 @@ function mount() {
   )
   return userEvent.setup()
 }
-async function details(user: ReturnType<typeof userEvent.setup>, replay = true) {
+async function details(user: ReturnType<typeof userEvent.setup>, replay = true, pasteName = false) {
   await user.click(screen.getByRole('button', { name: 'New profile' }))
   if (replay) await user.click(screen.getByRole('button', { name: /Replay project/ }))
   await user.click(screen.getByRole('button', { name: 'Continue' }))
-  await user.type(
-    screen.getByLabelText('Profile name'),
-    replay ? 'My saved history project' : 'My live journal'
-  )
+  const input = screen.getByLabelText('Profile name')
+  const name = replay ? 'My saved history project' : 'My live journal'
+  if (pasteName) {
+    await user.click(input)
+    await user.paste(name)
+  } else await user.type(input, name)
 }
 async function chooseHistory(user: ReturnType<typeof userEvent.setup>) {
   await waitFor(() => expect(screen.getByLabelText('Saved history version')).not.toBeDisabled())
@@ -183,7 +185,8 @@ describe('original Workspace profile creation', () => {
         })
     )
     const user = mount()
-    await details(user)
+    // This case tests a deferred owner's save, rather than per-keystroke input timing.
+    await details(user, true, true)
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     await chooseHistory(user)
     await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -193,7 +196,8 @@ describe('original Workspace profile creation', () => {
     await user.click(screen.getByRole('button', { name: 'New profile' }))
     await user.click(screen.getByRole('button', { name: /Live trading/ }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await user.type(screen.getByLabelText('Profile name'), 'Second owner setup')
+    await user.click(screen.getByLabelText('Profile name'))
+    await user.paste('Second owner setup')
     await act(async () => finish())
     expect(screen.getByLabelText('Profile name')).toHaveValue('Second owner setup')
     expect(
@@ -244,8 +248,8 @@ describe('original Workspace profile creation', () => {
     await details(user)
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(await screen.findByText(/No saved history is available/)).toBeVisible()
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByRole('button', { name: 'Create profile' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Create profile' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('First run name')).not.toBeInTheDocument()
     expect(fixture.createPortfolio).not.toHaveBeenCalled()
   })
@@ -274,8 +278,8 @@ describe('original Workspace profile creation', () => {
     await details(user)
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Sign in again')
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    expect(screen.getByRole('button', { name: 'Create profile' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Create profile' })).not.toBeInTheDocument()
     expect(fixture.version).not.toHaveBeenCalled()
   })
   it('validates positive explicit cash and blocks another write after an uncertain profile save', async () => {
