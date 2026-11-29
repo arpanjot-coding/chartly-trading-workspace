@@ -820,6 +820,12 @@ export default function TraderWorkspace() {
     event.preventDefault()
     if (createStep < 4) {
       if (createStep === 2 && !step2Valid) return
+      if (
+        createStep === 3 &&
+        kind === 'replay' &&
+        (!selectedVersion || !historyReviewed || historyLoading)
+      )
+        return
       setCreateStep(createStep + 1)
       return
     }
@@ -2268,7 +2274,15 @@ export default function TraderWorkspace() {
                 )}
               </Button>
               {createStep < 4 ? (
-                <Button type="submit" disabled={createStep === 2 && !step2Valid}>
+                <Button
+                  type="submit"
+                  disabled={
+                    (createStep === 2 && !step2Valid) ||
+                    (createStep === 3 &&
+                      kind === 'replay' &&
+                      (!selectedVersion || !historyReviewed || historyLoading))
+                  }
+                >
                   Continue <ArrowRight className="h-4 w-4" />
                 </Button>
               ) : (

@@ -30,6 +30,8 @@ need → drill into the specific file. Don't load everything at once.
 
 ## Install, deploy & operate
 
+Public website and private device storage: [browser web runtime](design/browser-runtime.md).
+
 Local workspace persistence, reviewed browser migration and workspace backup/restore: [P02 recovery guide](plans/chartly-professional-platform/p02/RECOVERY_GUIDE.md), [architecture](plans/chartly-professional-platform/p02/ARCHITECTURE.md) and [verification](plans/chartly-professional-platform/p02/IMPLEMENTATION_EVIDENCE.md).
 
 | Topic | Entry point |

@@ -1,4 +1,5 @@
 import { fetchCSRFToken } from '@/api/client'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import type { ChartEvidenceRequest } from './chartEvidence'
 import type { JournalTrade } from './db'
 import { LocalStorageError, type WorkspaceState } from './localStorageClient'
@@ -63,6 +64,10 @@ export interface StatementPreview {
 
 const BASE = '/api/local/v1/journal'
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (isBrowserRuntime()) {
+    const { browserJournalRequest } = await import('@/lib/browser/journal')
+    return browserJournalRequest<T>(path, init)
+  }
   const headers = new Headers(init.headers)
   if ((init.method ?? 'GET') !== 'GET') {
     const token = await fetchCSRFToken()
@@ -136,6 +141,12 @@ export const journalClient = {
     bookId: string,
     format: 'json' | 'csv'
   ): Promise<Blob> {
+    if (isBrowserRuntime()) {
+      const { browserJournalRequest } = await import('@/lib/browser/journal')
+      return browserJournalRequest<Blob>(
+        `/export?${query({ originId, portfolioId, bookId, format })}`
+      )
+    }
     const response = await fetch(
       `${BASE}/export?${query({ originId, portfolioId, bookId, format })}`,
       { credentials: 'include' }

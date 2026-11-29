@@ -1,3 +1,4 @@
+import { isBrowserRuntime, openBrowserIdentity } from '@/lib/browser/runtime'
 import { fetchCSRFToken } from './client'
 
 export interface WorkspaceProof {
@@ -8,6 +9,19 @@ export interface WorkspaceProof {
 
 /** The server decides whether this is a personal PC or an account-based install. */
 export async function openLocalWorkspace(signal?: AbortSignal): Promise<WorkspaceProof> {
+  if (isBrowserRuntime()) {
+    signal?.throwIfAborted()
+    const uid = await openBrowserIdentity()
+    signal?.throwIfAborted()
+    return {
+      authenticated: true,
+      principal: {
+        uid,
+        username: 'Private workspace',
+        personal: true,
+      },
+    }
+  }
   const read = await fetch('/auth/local-session', { credentials: 'include', signal })
   let proof = (await read.json()) as WorkspaceProof
   if (

@@ -274,7 +274,11 @@ export function restoreNativeState(
   preserveSourcePreferences()
   removeRuntimePreferences()
   for (const [key, value] of Object.entries(state.preferences ?? {})) {
-    if ((PREFERENCE_KEYS as readonly string[]).includes(key) || DRAFT_KEY.test(key))
+    if (
+      (PREFERENCE_KEYS as readonly string[]).includes(key) ||
+      DRAFT_KEY.test(key) ||
+      (CHART_PREFERENCES_KEY.test(key) && validChartPreferenceEnvelope(value))
+    )
       localStorage.setItem(key, value)
     if (key === 'chartly-theme') {
       const incoming = JSON.parse(value)

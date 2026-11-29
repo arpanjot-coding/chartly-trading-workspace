@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { isBrowserRuntime } from '@/lib/browser/runtime'
 import {
   type ChartEvidenceRecord,
   type ChartEvidenceReopenContext,
@@ -23,12 +24,35 @@ function EvidenceItem({
 }) {
   const [open, setOpen] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
+  const [privateImage, setPrivateImage] = useState<string | null>(null)
+  useEffect(() => {
+    if (!isBrowserRuntime()) return
+    let active = true
+    setPrivateImage(null)
+    if (open && originId) {
+      import('@/lib/browser/journal')
+        .then((module) => module.readBrowserJournalAttachmentUrl(item.attachmentId))
+        .then((value) => {
+          if (active) setPrivateImage(value ?? null)
+        })
+        .catch(() => {
+          if (active) setImageFailed(true)
+        })
+    }
+    return () => {
+      active = false
+    }
+  }, [open, originId, item.attachmentId])
   const source =
     item.source.kind === 'dataset'
       ? `${item.source.provider ? `${item.source.provider} · ` : ''}Saved history`
       : item.source.provider
   const title = `${item.instrument.symbol} · ${item.view.interval} · ${item.capturedAt}`
-  const url = originId ? chartEvidenceUrl(originId, item.attachmentId) : null
+  const url = isBrowserRuntime()
+    ? privateImage
+    : originId
+      ? chartEvidenceUrl(originId, item.attachmentId)
+      : null
   const chartHref = reopenContext
     ? recordedChartHref({ chartEvidence: [item] }, reopenContext, item.id)
     : undefined

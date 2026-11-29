@@ -11,6 +11,9 @@ export default defineConfig({
     },
   },
   test: {
+    // Bound concurrent jsdom suites so high-core hosts do not starve UI timers
+    // or exhaust memory while browser verification runs alongside unit tests.
+    maxWorkers: 4,
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],

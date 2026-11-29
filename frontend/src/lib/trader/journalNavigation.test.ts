@@ -9,6 +9,16 @@ import {
 } from './journalNavigation'
 
 describe('journal view and return destinations', () => {
+  it('preserves device-local paper and manual book IDs through chart return links', () => {
+    for (const book of ['paper:1', 'manual:2']) {
+      const params = new URLSearchParams({ book, tab: 'Trades' })
+      expect(readJournalView(params).book).toBe(book)
+      const href = journalHref(2, params)
+      expect(journalReturnHref(2, href)).toBe(href)
+      expect(readJournalView(new URL(href, 'https://chartly.invalid').searchParams).book).toBe(book)
+    }
+    expect(readJournalView(new URLSearchParams({ book: 'https://other.example' })).book).toBeUndefined()
+  })
   it('round-trips a filtered trade view without accepting unrelated parameters', () => {
     const params = new URLSearchParams(
       'tab=Trades&period=1m&strategy=A%26B&q=EURUSD&result=Win&direction=Buy&sort=pnlDesc&trade=11&unknown=x'

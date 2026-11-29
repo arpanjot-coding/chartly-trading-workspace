@@ -92,6 +92,9 @@ function mount(path: string) {
 }
 
 beforeEach(() => {
+  // Relative-period assertions use October fixture trades and must not age out as the real date changes.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-11-02T12:00:00Z'))
   vi.mocked(useTraderData).mockReturnValue({
     loading: false,
     portfolios,

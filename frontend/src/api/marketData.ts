@@ -1,3 +1,5 @@
+import { isBrowserRuntime } from '@/lib/browser/runtime'
+
 export interface MarketCandle {
   source: string
   symbol: string
@@ -152,6 +154,10 @@ async function read<T>(
   signal?: AbortSignal,
   headers?: Record<string, string>
 ): Promise<T> {
+  if (isBrowserRuntime()) {
+    const { browserMarketRead } = await import('@/lib/browser/market')
+    return browserMarketRead<T>(path, signal)
+  }
   let result: Response
   try {
     signal?.throwIfAborted()
