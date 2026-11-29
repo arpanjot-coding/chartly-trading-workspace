@@ -146,7 +146,8 @@ describe('focused original journal navigation', () => {
       exportRows.mockRestore()
       download.mockRestore()
     }
-    await user.type(screen.getByRole('textbox', { name: 'Search trades' }), 'PAIR102')
+    await user.click(screen.getByRole('textbox', { name: 'Search trades' }))
+    await user.paste('PAIR102')
     expect(within(table).getByText('PAIR102')).toBeInTheDocument()
     expect(within(table).getAllByRole('row')).toHaveLength(2)
     expect(pages).not.toBeInTheDocument()
